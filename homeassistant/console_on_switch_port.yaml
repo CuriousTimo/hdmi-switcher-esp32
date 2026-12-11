@@ -1,0 +1,74 @@
+blueprint:
+  name: HDMI Switcher - switch to a console when it turns on
+  description: >-
+    When the source on one port of the HDMI switcher gets a signal (the console
+    or player is turned on), switch to that port. Make one automation per
+    console. If the switcher is off, the firmware turns it on first.
+  domain: automation
+  author: CuriousTimo
+  source_url: https://github.com/CuriousTimo/hdmi-switcher-esp32/blob/main/homeassistant/console_on_switch_port.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    source_sensor:
+      name: Source sensor
+      description: >-
+        The "Source N" sensor of the port the console is on
+        (binary_sensor.hdmi_switcher_source_N_...).
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: mqtt
+    input_select:
+      name: HDMI Switcher input
+      description: The input selector of the switcher (select.hdmi_switcher_input).
+      selector:
+        entity:
+          domain: select
+          integration: mqtt
+    port:
+      name: Port
+      description: The port number (1-7) the console is on; the same N as the source sensor.
+      selector:
+        number:
+          min: 1
+          max: 7
+          mode: box
+    settle:
+      name: Wait before switching
+      description: How long the signal must stay on before switching.
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: seconds
+          mode: box
+
+mode: single
+max_exceeded: silent
+
+variables:
+  input_select: !input input_select
+  port: !input port
+
+triggers:
+  - trigger: state
+    entity_id: !input source_sensor
+    from: "off"
+    to: "on"
+    for:
+      seconds: !input settle
+
+conditions:
+  # The select lists the port names in port order; it is missing while the switcher is offline.
+  - condition: template
+    value_template: >-
+      {{ (state_attr(input_select, 'options') or []) | count >= port | int(0) }}
+
+actions:
+  - action: select.select_option
+    target:
+      entity_id: !input input_select
+    data:
+      option: "{{ state_attr(input_select, 'options')[port | int - 1] }}"

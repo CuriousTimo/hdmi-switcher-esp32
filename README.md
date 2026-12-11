@@ -70,6 +70,12 @@ With MQTT set, Home Assistant finds the switch on its own:
 | `binary_sensor.hdmi_switcher_tv_connected` | TV on OUT |
 | `binary_sensor.hdmi_switcher_switch_bus` | the ESP32 sees bus traffic |
 
+### Blueprint: switch to a console when it turns on
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCuriousTimo%2Fhdmi-switcher-esp32%2Fblob%2Fmain%2Fhomeassistant%2Fconsole_on_switch_port.yaml)
+
+[`homeassistant/console_on_switch_port.yaml`](homeassistant/console_on_switch_port.yaml): when the source on a port gets a signal, the switcher goes to that port. Make one automation per console: pick its `Source N` sensor, the input selector and the port number.
+
 ## How it works
 
 See [docs/how-it-works.md](docs/how-it-works.md): the two switch chips, the registers, and how the port is found after a restart.
