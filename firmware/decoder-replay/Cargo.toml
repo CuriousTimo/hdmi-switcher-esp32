@@ -1,0 +1,11 @@
+[package]
+name = "decoder-replay"
+version = "0.1.0"
+edition = "2024"
+description = "Runs firmware/hdmi-switcher/src/decoder.rs on the Mac against captures/*.txt"
+license = "MIT"
+
+# Not part of the firmware build: plain host Rust.
+[workspace]
+
+[dependencies]

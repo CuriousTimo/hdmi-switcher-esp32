@@ -1,0 +1,21 @@
+# Rust std needs a bigger main task stack.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_FREERTOS_HZ=1000
+# Core 1 runs the sniff loop with interrupts masked (level <= 3) for good: its tick never runs.
+# The interrupt watchdog would see that as a hang; the idle task of core 1 never runs either.
+CONFIG_ESP_INT_WDT=n
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n
+# Debug output over USB.
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+# 4 MB flash, two app slots (partitions.csv); flash.sh passes the table.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# Updates over the web page: a new build runs on trial; main.rs keeps it once it is back on the
+# network, otherwise the bootloader returns to the build before.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# WebSocket for /api/ws; the handler also sees the handshake (to keep a sender per client).
+CONFIG_HTTPD_WS_SUPPORT=y
+CONFIG_HTTPD_WS_POST_HANDSHAKE_CB_SUPPORT=y
+# Browsers send long headers.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+CONFIG_LWIP_MAX_SOCKETS=16

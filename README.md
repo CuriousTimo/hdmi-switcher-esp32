@@ -1,0 +1,72 @@
+# HDMI Switcher ESP32
+
+ESP32 firmware that adds Home Assistant to a cheap 7-in-1 HDMI switch (board `OZQ13 7X1 2023-11-16`). It reads the active port, which inputs have a signal, and whether a TV is connected, by listening to the switch's internal I2C bus. It switches ports by sending the switch's own IR codes.
+
+> **Status:** reading the state works and is tested. Switching by IR from the ESP32 is not tested yet: the IR wire still has to be soldered.
+
+## Features
+
+- Active port, power, sources with signal (per port), TV connected.
+- Home Assistant via MQTT discovery: the entities appear on their own.
+- Web page with live state, and an HTTP API (`/api/state`, `/api/port`, `/api/power`, WebSocket `/api/ws`).
+- Setup through its own Wi-Fi hotspot; firmware updates from the web page, with automatic rollback (not tested yet).
+
+## Wiring
+
+The ESP32 only listens on the bus. All of it runs at 3.3 V.
+
+| Switch | ESP32 | |
+|---|---|---|
+| J3 `CSDA` | GPIO21 | I2C data, listen only |
+| J3 `CSCL` | GPIO22 | I2C clock, listen only |
+| J3 `GND` | GND | |
+| IR receiver OUT | GPIO25 via 1 kΩ | open-drain, pulls low only. *Pin still to be identified.* |
+
+J3 is the 3-pin header at the top left of the board, next to the MCU (U3). Its pin names are printed on the board:
+
+![J3 and the MCU](photos/IMG_1725.jpeg)
+
+Overview of the board (J3 top left; the IR part `CN10` top right):
+
+![Board](photos/IMG_1726.jpeg)
+
+## Build and flash
+
+Needs the [esp-rs](https://docs.esp-rs.org/book/) toolchain (`espup`, `espflash`).
+
+```sh
+cd firmware/hdmi-switcher
+cargo build --release
+./flash.sh            # or ./flash.sh /dev/cu.usbserial-XXXX
+```
+
+`flash.sh` keeps the settings. Later updates can go through the web page.
+
+## Setup
+
+1. After the first flash the ESP32 opens a hotspot `HDMI-Switcher-XXXX` (password `hdmisetup`).
+2. Join it; the setup page opens (or go to `http://192.168.4.1`). Enter your Wi-Fi and, optionally, MQTT.
+3. The board joins your network as `http://hdmi-switcher.local`.
+
+If it cannot join the network, the hotspot comes back. Hold BOOT for 10 seconds to erase the settings.
+
+## Home Assistant
+
+With MQTT set, Home Assistant finds the switch on its own:
+
+| Entity | |
+|---|---|
+| `select.hdmi_switcher_input` | choose port 1–7 (needs the IR wire) |
+| `switch.hdmi_switcher_power` | on/off (needs the IR wire) |
+| `sensor.hdmi_switcher_port` | active port |
+| `binary_sensor.hdmi_switcher_source_1` … `_7` | signal on that input |
+| `binary_sensor.hdmi_switcher_tv_connected` | TV on OUT |
+| `binary_sensor.hdmi_switcher_switch_bus` | the ESP32 sees bus traffic |
+
+## How it works
+
+See [docs/how-it-works.md](docs/how-it-works.md): the two switch chips, the registers, and how the port is found after a restart.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,22 @@
+[build]
+target = "xtensa-esp32-espidf"
+
+[target.xtensa-esp32-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+rustflags = [
+  "--cfg", "espidf_time64",
+  # IPC calls for core 1 go to the sniff loop (src/sniffer.rs): it never yields to a task.
+  "-C", "link-arg=-Wl,--wrap=esp_ipc_call_nonblocking",
+  "-C", "link-arg=-Wl,--wrap=esp_ipc_call",
+  "-C", "link-arg=-Wl,--wrap=esp_ipc_call_blocking",
+]
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32"
+ESP_IDF_VERSION = "v5.5.5"
+# Short path for the ESP-IDF checkout (macOS path length), kept out of the repo.
+ESP_IDF_TOOLS_INSTALL_DIR = "global"

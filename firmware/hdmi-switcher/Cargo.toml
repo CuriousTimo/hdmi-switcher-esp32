@@ -1,0 +1,33 @@
+[package]
+name = "hdmi-switcher"
+version = "0.2.0"
+edition = "2024"
+description = "HDMI switcher firmware (ESP32): I2C listener on core 1; Wi-Fi, MQTT, HTTP and IR on core 0"
+license = "MIT"
+
+[[bin]]
+name = "hdmi-switcher"
+harness = false
+
+[profile.release]
+# the sniff loop must be fast: optimise for speed
+opt-level = 3
+debug = false
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+anyhow = "1"
+esp-idf-svc = "0.54"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+embuild = "0.33"
+
+# http://hdmi-switcher.local: ESP-IDF's mDNS component.
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/mdns", version = "1.8" }
