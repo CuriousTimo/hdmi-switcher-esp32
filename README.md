@@ -17,7 +17,7 @@ The switch: "7x1 HDMI Switch 4K@60Hz" with remote, 5 V DC input, IR window and a
 
 ## Wiring
 
-The ESP32 only listens on the bus. The signals are 3.3 V; the ESP32 is powered from the switch's 5 V input.
+The ESP32 only listens on the bus. Everything runs at 3.3 V, and the ESP32 is powered from the switch's own 3.3 V.
 
 | Switch | ESP32 | |
 |---|---|---|
@@ -25,9 +25,9 @@ The ESP32 only listens on the bus. The signals are 3.3 V; the ESP32 is powered f
 | J3 `CSCL` | GPIO22 | I2C clock, listen only |
 | J3 `GND` | GND | |
 | IR receiver OUT | GPIO25 via 1 kΩ | open-drain, pulls low only; the remote keeps working |
-| 5 V input (`CN11`, DC 5V jack) | 5V / VIN | the ESP32 board's own regulator makes 3.3 V. *Not tested yet.* |
+| 3.3 V of the switch | 3V3 | powers the ESP32, Wi-Fi included |
 
-Power the ESP32 from 5 V, not from the switch's 3.3 V rail: with Wi-Fi on it draws peaks of a few hundred mA. While USB is plugged in for flashing, disconnect the 5 V wire, so two supplies do not meet.
+The ESP32 starts and stops with the switch's power. Unplug the 3.3 V wire while USB is in for flashing, so two supplies do not meet; after the first flash, updates can go over Wi-Fi.
 
 J3 is the 3-pin header at the top left of the board, next to the MCU (U3). Its pin names are printed on the board:
 
@@ -57,6 +57,21 @@ cargo build --release
 
 If it cannot join the network, the hotspot comes back. Hold BOOT for 10 seconds to erase the settings.
 
+The board joins Wi-Fi with its own MAC address, derived from the chip's: the "locally administered" bit set in the first byte and the last byte XOR `5A` (for example `f8:b3:b7:20:a1:68` → `fa:b3:b7:20:a1:32`). It is the same on every boot. Use that address for a DHCP reservation; the boot log shows it as `station MAC`.
+
+### Serial console
+
+Over USB (921600 baud) the firmware logs the bus and takes commands, one per line:
+
+| Command | |
+|---|---|
+| `i 1` … `i 7` | send the IR code for that port, once |
+| `i p` | send the on/off IR code, once |
+| `s` / `c` / `a` | log stats only / changes (default) / every transaction |
+| `d` | dump the last value of every register seen |
+
+The `i` commands test the IR wire without Wi-Fi.
+
 ## Home Assistant
 
 With MQTT set, Home Assistant finds the switch on its own:
@@ -66,7 +81,7 @@ With MQTT set, Home Assistant finds the switch on its own:
 | `select.hdmi_switcher_input` | choose port 1–7 |
 | `switch.hdmi_switcher_power` | on/off |
 | `sensor.hdmi_switcher_port` | active port |
-| `binary_sensor.hdmi_switcher_source_1` … `_7` | signal on that input |
+| `binary_sensor.hdmi_switcher_source_1_…` … `source_7_…` | signal on that input (the entity ID ends with the port name) |
 | `binary_sensor.hdmi_switcher_tv_connected` | TV on OUT |
 | `binary_sensor.hdmi_switcher_switch_bus` | the ESP32 sees bus traffic |
 
