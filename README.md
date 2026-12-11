@@ -13,7 +13,7 @@ ESP32 firmware that adds Home Assistant to a cheap 7-in-1 HDMI switch (board `OZ
 
 ## Wiring
 
-The ESP32 only listens on the bus. All of it runs at 3.3 V.
+The ESP32 only listens on the bus. The signals are 3.3 V; the ESP32 is powered from the switch's 5 V input.
 
 | Switch | ESP32 | |
 |---|---|---|
@@ -21,6 +21,9 @@ The ESP32 only listens on the bus. All of it runs at 3.3 V.
 | J3 `CSCL` | GPIO22 | I2C clock, listen only |
 | J3 `GND` | GND | |
 | IR receiver OUT | GPIO25 via 1 kΩ | open-drain, pulls low only. *Pin still to be identified.* |
+| 5 V input (`CN11`, DC 5V jack) | 5V / VIN | the ESP32 board's own regulator makes 3.3 V. *Not tested yet.* |
+
+Power the ESP32 from 5 V, not from the switch's 3.3 V rail: with Wi-Fi on it draws peaks of a few hundred mA. While USB is plugged in for flashing, disconnect the 5 V wire, so two supplies do not meet.
 
 J3 is the 3-pin header at the top left of the board, next to the MCU (U3). Its pin names are printed on the board:
 
