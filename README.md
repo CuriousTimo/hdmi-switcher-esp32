@@ -6,7 +6,7 @@ ESP32 firmware that adds Home Assistant to a cheap 7-in-1 HDMI switch (board `OZ
 
 The switch: "7x1 HDMI Switch 4K@60Hz" with remote, 5 V DC input, IR window and a Switch button on the front. Sold on Amazon, for example [B0D8J1QT7J](https://www.amazon.nl/dp/B0D8J1QT7J). Other brands may use the same board; check for `OZQ13 7X1` on the PCB.
 
-> **Status:** reading the state works and is tested. Switching by IR from the ESP32 is not tested yet: the IR wire still has to be soldered.
+> **Status:** reading the state and switching ports by IR from the ESP32 both work and are tested on one switch.
 
 ## Features
 
@@ -24,7 +24,7 @@ The ESP32 only listens on the bus. The signals are 3.3 V; the ESP32 is powered f
 | J3 `CSDA` | GPIO21 | I2C data, listen only |
 | J3 `CSCL` | GPIO22 | I2C clock, listen only |
 | J3 `GND` | GND | |
-| IR receiver OUT | GPIO25 via 1 kΩ | open-drain, pulls low only. *Pin still to be identified.* |
+| IR receiver OUT | GPIO25 via 1 kΩ | open-drain, pulls low only; the remote keeps working |
 | 5 V input (`CN11`, DC 5V jack) | 5V / VIN | the ESP32 board's own regulator makes 3.3 V. *Not tested yet.* |
 
 Power the ESP32 from 5 V, not from the switch's 3.3 V rail: with Wi-Fi on it draws peaks of a few hundred mA. While USB is plugged in for flashing, disconnect the 5 V wire, so two supplies do not meet.
@@ -63,8 +63,8 @@ With MQTT set, Home Assistant finds the switch on its own:
 
 | Entity | |
 |---|---|
-| `select.hdmi_switcher_input` | choose port 1–7 (needs the IR wire) |
-| `switch.hdmi_switcher_power` | on/off (needs the IR wire) |
+| `select.hdmi_switcher_input` | choose port 1–7 |
+| `switch.hdmi_switcher_power` | on/off |
 | `sensor.hdmi_switcher_port` | active port |
 | `binary_sensor.hdmi_switcher_source_1` … `_7` | signal on that input |
 | `binary_sensor.hdmi_switcher_tv_connected` | TV on OUT |

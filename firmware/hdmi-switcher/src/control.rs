@@ -13,7 +13,12 @@ pub enum Cmd {
     Port(u8),
     Power(bool),
     Toggle,
+    /// One raw 32-bit frame, sent once: no check, no retry (serial test command).
+    Raw(u32),
 }
+
+/// The control channel, for the serial test commands (set once in main).
+pub static CTL: std::sync::OnceLock<Control> = std::sync::OnceLock::new();
 
 pub struct Request {
     pub cmd: Cmd,
@@ -89,6 +94,7 @@ fn send(ir: &mut Ir, code: u32) -> Result<(), String> {
 fn run(ir: &mut Ir, cmd: Cmd) -> Result<(), String> {
     match cmd {
         Cmd::Toggle => send(ir, ON_OFF),
+        Cmd::Raw(code) => send(ir, code),
         Cmd::Power(on) => power(ir, on),
         Cmd::Port(p) => {
             if !(1..=7).contains(&p) {

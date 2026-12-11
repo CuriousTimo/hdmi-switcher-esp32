@@ -78,6 +78,7 @@ fn main() -> anyhow::Result<()> {
         .stack_size(8192)
         .spawn(|| monitor::run(PIN_SDA, PIN_SCL))?;
     let ctl = control::spawn(ir)?;
+    let _ = control::CTL.set(ctl.clone());
 
     let peripherals = Peripherals::take()?;
     let sysloop = EspSystemEventLoop::take()?;
@@ -146,6 +147,7 @@ fn main() -> anyhow::Result<()> {
     net::set_phase(Phase::Normal);
     let client = client_conf(&settings)?;
     wifi.set_configuration(&Configuration::Client(client.clone()))?;
+    net::set_station_mac();
     wifi.start()?;
     // SAFETY: plain driver call; no power save keeps HTTP and MQTT answers quick.
     unsafe { sys::esp_wifi_set_ps(sys::wifi_ps_type_t_WIFI_PS_NONE) };

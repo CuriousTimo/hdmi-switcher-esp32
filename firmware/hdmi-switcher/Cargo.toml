@@ -1,6 +1,6 @@
 [package]
 name = "hdmi-switcher"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "HDMI switcher firmware (ESP32): I2C listener on core 1; Wi-Fi, MQTT, HTTP and IR on core 0"
 license = "MIT"

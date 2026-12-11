@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use esp_idf_svc::hal::gpio::{Gpio0, PinDriver, Pull};
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
+use esp_idf_svc::sys;
 
 use crate::settings::Settings;
 
@@ -118,4 +119,30 @@ fn dns_answer(q: &[u8]) -> Option<Vec<u8>> {
         r.extend_from_slice(&AP_IP.octets());
     }
     Some(r)
+}
+
+/// Join Wi-Fi with a locally administered station MAC, derived from the factory one: the
+/// "locally administered" bit set in the first byte, the last byte XOR 0x5A
+/// (f8:b3:b7:20:a1:68 -> fa:b3:b7:20:a1:32). The same on every boot.
+///
+/// Why: on the owner's network the factory MAC stopped getting DHCP answers (DISCOVERs sent,
+/// never seen by the server), while the same board with this MAC got an address at once.
+/// Call after the station mode is configured and before `start`.
+pub fn set_station_mac() {
+    let mut mac = [0u8; 6];
+    // SAFETY: valid 6-byte buffers; plain driver calls.
+    let r = unsafe {
+        sys::esp_wifi_get_mac(sys::wifi_interface_t_WIFI_IF_STA, mac.as_mut_ptr());
+        mac[0] |= 0x02;
+        mac[5] ^= 0x5A;
+        sys::esp_wifi_set_mac(sys::wifi_interface_t_WIFI_IF_STA, mac.as_ptr())
+    };
+    if r == sys::ESP_OK {
+        log::info!(
+            "station MAC {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+            mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]
+        );
+    } else {
+        log::warn!("setting the station MAC failed ({r}): factory MAC in use");
+    }
 }

@@ -316,8 +316,26 @@ impl Monitor {
                 }
             }
             Some('d') => self.dump(),
+            // IR test: i N = port N (MSB first, as the codes are written), j N = the same code
+            // bit-reversed (LSB first); N = p: on/off. One frame, no retry.
+            Some(k @ ('i' | 'j')) => {
+                let arg = c[1..].trim();
+                let code = match arg {
+                    "p" => Some(crate::ir::ON_OFF),
+                    _ => arg.parse::<usize>().ok().filter(|n| (1..=7).contains(n)).map(|n| crate::ir::PORT_CODES[n - 1]),
+                };
+                match (code, crate::control::CTL.get()) {
+                    (Some(code), Some(ctl)) => {
+                        let code = if k == 'j' { code.reverse_bits() } else { code };
+                        outln!(self.out, "# IR {} {:08X}", arg, code);
+                        crate::control::post(ctl, crate::control::Cmd::Raw(code));
+                    }
+                    (None, _) => outln!(self.out, "# IR: i 1-7 | i p (MSB first), j ... (LSB first)"),
+                    (_, None) => outln!(self.out, "# IR: control not ready"),
+                }
+            }
             Some('r') => { self.s38 = Shadow::new(); self.s39 = Shadow::new(); outln!(self.out, "# shadow reset"); }
-            _ => outln!(self.out, "# commands: a=all  c=changes (default)  s=stats only  q XX=toggle quiet reg  d=dump shadow  r=reset shadow  ?=help"),
+            _ => outln!(self.out, "# commands: a=all  c=changes (default)  s=stats only  q XX=toggle quiet reg  d=dump shadow  r=reset shadow  i N/j N=IR port N (MSB/LSB first), i p=on/off  ?=help"),
         }
     }
 }
