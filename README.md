@@ -1,8 +1,8 @@
 # HDMI Switcher ESP32
 
-ESP32 firmware that adds Home Assistant to a cheap 7-in-1 HDMI switch (board `OZQ13 7X1 2023-11-16`). It reads the active port, which inputs have a signal, and whether a TV is connected, by listening to the switch's internal I2C bus. It switches ports by sending the switch's own IR codes.
-
 ![The switch](photos/switch.jpg)
+
+ESP32 firmware that adds Home Assistant to a cheap 7-in-1 HDMI switch (board `OZQ13 7X1 2023-11-16`). It reads the active port, which inputs have a signal, and whether a TV is connected, by listening to the switch's internal I2C bus. It switches ports by sending the switch's own IR codes.
 
 The switch: "7x1 HDMI Switch 4K@60Hz" with remote, 5 V DC input, IR window and a Switch button on the front. Sold on Amazon, for example [B0D8J1QT7J](https://www.amazon.nl/dp/B0D8J1QT7J). Other brands may use the same board; check for `OZQ13 7X1` on the PCB.
 
