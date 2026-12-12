@@ -38,7 +38,7 @@ An earlier attempt with an Arduino sniffer had reported two different register v
 
 ## 3. One question per capture
 
-To test the hypotheses, the logic analyser was replaced by a dedicated debug sniffer on an ESP32. It was listen-only on J3, with Wi-Fi off, and it logged every transaction over USB to a script on the Mac. The bus runs at about 160 kHz with around 7,000 transactions a second, all day.
+To test the hypotheses, the logic analyser was replaced by a dedicated debug sniffer on an ESP32. It was listen-only on J3, with Wi-Fi off, and it logged the bus over USB to a script on the Mac: by default only the registers that changed, and every transaction when asked. The bus runs at about 160 kHz with around 7,000 transactions a second, all day.
 
 Each capture after that had one question, and each action was written down with its time, so every event in the log could be matched to what was done:
 
