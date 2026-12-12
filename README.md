@@ -11,6 +11,7 @@ The switch: "7x1 HDMI Switch 4K@60Hz" with remote, 5 V DC input, IR window and a
 ## Features
 
 - Active port, power, sources with signal (per port), TV connected.
+- Switching by the switch's own IR codes, fed into its IR receiver: no IR LED, and the remote keeps working. Each command is checked on the bus and sent again if the switch did not follow.
 - Home Assistant via MQTT discovery: the entities appear on their own.
 - Web page with live state, and an HTTP API (`/api/state`, `/api/port`, `/api/power`, WebSocket `/api/ws`).
 - Setup through its own Wi-Fi hotspot; firmware updates from the web page, with automatic rollback (not tested yet).
@@ -97,9 +98,21 @@ With MQTT set, Home Assistant finds the switch on its own:
 
 [`homeassistant/console_on_switch_port.yaml`](homeassistant/console_on_switch_port.yaml): when the source on a port gets a signal, the switcher goes to that port. Make one automation per console: pick its `Source N` sensor, the input selector and the port number.
 
+## HTTP API
+
+| | |
+|---|---|
+| `GET /api/state` | current state (JSON) |
+| `POST /api/port` `{"port": 1-7}` | switch; answers once the bus confirms it |
+| `POST /api/power` `{"on": true}` or `{"toggle": true}` | on/off |
+| `GET /api/ws` | WebSocket: the state on every change; takes the same JSON commands |
+
+CORS is open, so other apps on the network can use it.
+
 ## How it works
 
-See [docs/how-it-works.md](docs/how-it-works.md): the two switch chips, the registers, and how the port is found after a restart.
+- [docs/how-it-works.md](docs/how-it-works.md): the two switch chips, the registers, the IR line, and how the port is found after a restart.
+- [docs/reverse-engineering.md](docs/reverse-engineering.md): how it was found: reading the board, sniffing the bus, decoding the protocol, and the approach in short.
 
 ## License
 

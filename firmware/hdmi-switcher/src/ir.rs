@@ -5,7 +5,7 @@
 //! RMT does the timing: level 1 = mark, inverted on the pin = pulled low; idle = released.
 //!
 //! Bit order: the codes below (the values that switch it from an IR blaster), sent MSB first.
-//! Not yet checked on the wire.
+//! Checked on the switch: MSB first switches; the same code LSB first is ignored.
 
 use core::ptr::null_mut;
 
