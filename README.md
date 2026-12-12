@@ -57,6 +57,10 @@ cargo build --release
 2. Join it; the setup page opens (or go to `http://192.168.4.1`). Enter your Wi-Fi and, optionally, MQTT.
 3. The board joins your network as `http://hdmi-switcher.local`.
 
+The web page shows the active port and lets you switch:
+
+![Web page](docs/images/web-page.png)
+
 If it cannot join the network, the hotspot comes back. Hold BOOT for 10 seconds to erase the settings.
 
 The board joins Wi-Fi with its own MAC address, derived from the chip's: the "locally administered" bit set in the first byte and the last byte XOR `5A` (for example `f8:b3:b7:20:a1:68` → `fa:b3:b7:20:a1:32`). It is the same on every boot. Use that address for a DHCP reservation; the boot log shows it as `station MAC`.
