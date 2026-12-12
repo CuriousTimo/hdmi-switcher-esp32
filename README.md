@@ -19,6 +19,8 @@ The switch: "7x1 HDMI Switch 4K@60Hz" with remote, 5 V DC input, IR window and a
 
 The ESP32 only listens on the bus. Everything runs at 3.3 V, and the ESP32 is powered from the switch's own 3.3 V.
 
+![Wiring diagram](docs/images/wiring-diagram.png)
+
 | Switch | ESP32 | |
 |---|---|---|
 | J3 `CSDA` | GPIO21 | I2C data, listen only |
